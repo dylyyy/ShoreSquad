@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rally your crew, track weather, and hit the next beach cleanup with ShoreSquad - making eco-action fun and connected!">
+    <meta name="theme-color" content="#00A8E8">
+    
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ShoreSquad - Beach Cleanup Made Easy">
+    <meta property="og:description" content="Rally your crew, track weather, and hit the next beach cleanup with our dope map app!">
+    
+    <title>ShoreSquad - Rally Your Crew for Beach Cleanups</title>
+    
+    <!-- Preconnect to external resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+</head>
+<body>
+    <!-- Header / Navigation -->
+    <header class="header" role="banner">
+        <nav class="nav-container" role="navigation" aria-label="Main navigation">
+            <div class="logo">
+                <span class="logo-icon">🌊</span>
+                <span class="logo-text">ShoreSquad</span>
+            </div>
+            <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="hamburger"></span>
+            </button>
+            <ul class="nav-menu" role="list">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#cleanups" class="nav-link">Cleanups</a></li>
+                <li><a href="#map" class="nav-link">Map</a></li>
+                <li><a href="#weather" class="nav-link">Weather</a></li>
+                <li><a href="#squad" class="nav-link">My Squad</a></li>
+            </ul>
+            <button class="btn-cta" aria-label="Create new cleanup event">Create Event</button>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero" role="region" aria-label="Hero section">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Rally Your Crew,<br>
+                <span class="highlight">Clean The Coast</span>
+            </h1>
+            <p class="hero-subtitle">
+                Track weather, discover beaches, and make eco-action fun with your squad!
+            </p>
+            <div class="hero-cta">
+                <button class="btn btn-primary" id="findCleanupBtn">
+                    <span class="btn-icon">📍</span>
+                    Find Cleanups Near Me
+                </button>
+                <button class="btn btn-secondary" id="createCleanupBtn">
+                    <span class="btn-icon">➕</span>
+                    Start a Cleanup
+                </button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number" data-count="1250">0</span>
+                    <span class="stat-label">Beaches Cleaned</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" data-count="8500">0</span>
+                    <span class="stat-label">Active Members</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" data-count="15000">0</span>
+                    <span class="stat-label">Kg Trash Collected</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="floating-card card-1">🏖️ Next cleanup in 2 days</div>
+            <div class="floating-card card-2">☀️ Perfect weather!</div>
+            <div class="floating-card card-3">👥 12 squad members</div>
+        </div>
+    </section>
+
+    <!-- Upcoming Cleanups Section -->
+    <section id="cleanups" class="cleanups-section" role="region" aria-labelledby="cleanups-title">
+        <div class="container">
+            <h2 id="cleanups-title" class="section-title">Upcoming Cleanups</h2>
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="today">Today</button>
+                <button class="filter-btn" data-filter="week">This Week</button>
+                <button class="filter-btn" data-filter="nearby">Nearby</button>
+            </div>
+            <div class="cleanups-grid" id="cleanupsGrid">
+                <!-- Dynamic content will be loaded here -->
+                <div class="cleanup-card" data-id="1">
+                    <div class="cleanup-image" style="background-image: url('https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400')">
+                        <span class="cleanup-badge">Tomorrow</span>
+                    </div>
+                    <div class="cleanup-content">
+                        <h3 class="cleanup-title">East Coast Beach Cleanup</h3>
+                        <p class="cleanup-location">📍 East Coast Park, Area C</p>
+                        <p class="cleanup-time">⏰ Tomorrow, 8:00 AM - 11:00 AM</p>
+                        <div class="cleanup-meta">
+                            <span class="cleanup-weather">☀️ 28°C</span>
+                            <span class="cleanup-participants">👥 24 joined</span>
+                        </div>
+                        <button class="btn btn-join">Join Cleanup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Map Section -->
+    <section id="map" class="map-section" role="region" aria-labelledby="map-title">
+        <div class="container">
+            <h2 id="map-title" class="section-title">Find Beaches Near You</h2>
+            <div class="map-container">
+                <div id="map" class="map" role="application" aria-label="Interactive map of beach cleanup locations">
+                    <!-- Map will be initialized here -->
+                    <div class="map-placeholder">
+                        <p>🗺️ Interactive map loading...</p>
+                        <button class="btn btn-primary" id="enableMapBtn">Enable Location & Load Map</button>
+                    </div>
+                </div>
+                <div class="map-controls">
+                    <button class="map-control-btn" id="locateBtn" aria-label="Center map on my location">
+                        <span>📍</span>
+                    </button>
+                    <button class="map-control-btn" id="layersBtn" aria-label="Toggle map layers">
+                        <span>🗂️</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weather Section -->
+    <section id="weather" class="weather-section" role="region" aria-labelledby="weather-title">
+        <div class="container">
+            <h2 id="weather-title" class="section-title">Weather Forecast</h2>
+            <div class="weather-widget" id="weatherWidget">
+                <div class="weather-current">
+                    <div class="weather-icon">☀️</div>
+                    <div class="weather-temp">28°C</div>
+                    <div class="weather-desc">Perfect for cleanup!</div>
+                </div>
+                <div class="weather-forecast">
+                    <!-- Forecast cards will be dynamically loaded -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Squad Section -->
+    <section id="squad" class="squad-section" role="region" aria-labelledby="squad-title">
+        <div class="container">
+            <h2 id="squad-title" class="section-title">Your Squad</h2>
+            <div class="squad-stats">
+                <div class="squad-stat-card">
+                    <div class="squad-stat-icon">🏆</div>
+                    <div class="squad-stat-number" id="userPoints">0</div>
+                    <div class="squad-stat-label">Points Earned</div>
+                </div>
+                <div class="squad-stat-card">
+                    <div class="squad-stat-icon">✅</div>
+                    <div class="squad-stat-number" id="cleanupsCompleted">0</div>
+                    <div class="squad-stat-label">Cleanups Done</div>
+                </div>
+                <div class="squad-stat-card">
+                    <div class="squad-stat-icon">👥</div>
+                    <div class="squad-stat-number" id="squadSize">0</div>
+                    <div class="squad-stat-label">Squad Members</div>
+                </div>
+            </div>
+            <div class="achievements">
+                <h3 class="achievements-title">Recent Achievements</h3>
+                <div class="achievements-grid" id="achievementsGrid">
+                    <!-- Achievement badges will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <span class="logo-icon">🌊</span>
+                        <span class="logo-text">ShoreSquad</span>
+                    </div>
+                    <p class="footer-tagline">Making beach cleanups fun and connected</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Quick Links</h4>
+                        <ul role="list">
+                            <li><a href="#home">Home</a></li>
+                            <li><a href="#cleanups">Cleanups</a></li>
+                            <li><a href="#map">Map</a></li>
+                            <li><a href="#weather">Weather</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Community</h4>
+                        <ul role="list">
+                            <li><a href="#about">About Us</a></li>
+                            <li><a href="#contact">Contact</a></li>
+                            <li><a href="#blog">Blog</a></li>
+                            <li><a href="#partners">Partners</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Follow Us</h4>
+                        <div class="social-links">
+                            <a href="#" aria-label="Instagram">📷</a>
+                            <a href="#" aria-label="Twitter">🐦</a>
+                            <a href="#" aria-label="Facebook">📘</a>
+                            <a href="#" aria-label="TikTok">🎵</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 ShoreSquad. All rights reserved. | <a href="#privacy">Privacy</a> | <a href="#terms">Terms</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" role="navigation" aria-label="Mobile bottom navigation">
+        <a href="#home" class="bottom-nav-item active" aria-label="Home">
+            <span class="bottom-nav-icon">🏠</span>
+            <span class="bottom-nav-label">Home</span>
+        </a>
+        <a href="#map" class="bottom-nav-item" aria-label="Map">
+            <span class="bottom-nav-icon">🗺️</span>
+            <span class="bottom-nav-label">Map</span>
+        </a>
+        <a href="#cleanups" class="bottom-nav-item" aria-label="Cleanups">
+            <span class="bottom-nav-icon">🌊</span>
+            <span class="bottom-nav-label">Cleanups</span>
+        </a>
+        <a href="#weather" class="bottom-nav-item" aria-label="Weather">
+            <span class="bottom-nav-icon">☀️</span>
+            <span class="bottom-nav-label">Weather</span>
+        </a>
+        <a href="#squad" class="bottom-nav-item" aria-label="Squad">
+            <span class="bottom-nav-icon">👥</span>
+            <span class="bottom-nav-label">Squad</span>
+        </a>
+    </nav>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" aria-live="polite" aria-busy="true" hidden>
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>
