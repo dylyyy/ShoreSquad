@@ -58,7 +58,7 @@ const DOM = {
  */
 function showLoading() {
     if (DOM.loadingOverlay) {
-        DOM.loadingOverlay.hidden = false;
+        DOM.loadingOverlay.style.display = 'flex';
     }
 }
 
@@ -67,7 +67,7 @@ function showLoading() {
  */
 function hideLoading() {
     if (DOM.loadingOverlay) {
-        DOM.loadingOverlay.hidden = true;
+        DOM.loadingOverlay.style.display = 'none';
     }
 }
 
@@ -377,68 +377,131 @@ function requestLocation() {
 
 // ========== Map Initialization ==========
 function initMap() {
-    if (!DOM.enableMapBtn) return;
-    
-    DOM.enableMapBtn.addEventListener('click', async () => {
-        try {
-            await requestLocation();
-            
-            // In production, initialize actual map library (Leaflet, Mapbox, Google Maps)
-            DOM.map.innerHTML = `
-                <div style="height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #00A8E8, #00C9A7); color: white;">
-                    <div style="text-align: center; padding: 2rem;">
-                        <h3 style="margin-bottom: 1rem;">Map Ready! 🗺️</h3>
-                        <p>Location: ${AppState.currentLocation.latitude.toFixed(4)}, ${AppState.currentLocation.longitude.toFixed(4)}</p>
-                        <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.9;">
-                            In production, integrate Leaflet.js or Mapbox GL for interactive maps
-                        </p>
-                    </div>
-                </div>
-            `;
-            
-            AppState.isMapInitialized = true;
-        } catch (error) {
-            alert('Unable to get your location. Please enable location services.');
-            console.error('Location error:', error);
-        }
-    });
-    
-    // Locate button
-    if (DOM.locateBtn) {
-        DOM.locateBtn.addEventListener('click', async () => {
-            if (!AppState.isMapInitialized) {
-                alert('Please enable the map first!');
-                return;
-            }
-            try {
-                await requestLocation();
-                alert(`Centered on your location: ${AppState.currentLocation.latitude.toFixed(4)}, ${AppState.currentLocation.longitude.toFixed(4)}`);
-            } catch (error) {
-                alert('Unable to get your location.');
-            }
-        });
-    }
+    // Map is now embedded via Google Maps iframe
+    // The locate button opens Google Maps with the location
+    // The directions button provides navigation to the cleanup spot
+    console.log('📍 Map initialized with Pasir Ris Beach cleanup location');
 }
 
 // ========== Weather Integration ==========
+/**
+ * Map weather forecast to emoji icons
+ */
+function getWeatherIcon(forecast) {
+    const forecastLower = forecast.toLowerCase();
+    if (forecastLower.includes('thundery') || forecastLower.includes('thunder')) return '⛈️';
+    if (forecastLower.includes('heavy rain') || forecastLower.includes('heavy showers')) return '🌧️';
+    if (forecastLower.includes('rain') || forecastLower.includes('showers')) return '🌦️';
+    if (forecastLower.includes('cloudy')) return '☁️';
+    if (forecastLower.includes('partly cloudy')) return '⛅';
+    if (forecastLower.includes('fair') || forecastLower.includes('sunny')) return '☀️';
+    if (forecastLower.includes('hazy')) return '🌫️';
+    return '🌤️';
+}
+
+/**
+ * Get weather description for cleanup
+ */
+function getCleanupWeatherDescription(forecast) {
+    const forecastLower = forecast.toLowerCase();
+    if (forecastLower.includes('thundery') || forecastLower.includes('heavy rain')) {
+        return 'Not ideal for cleanup - stay safe!';
+    }
+    if (forecastLower.includes('rain') || forecastLower.includes('showers')) {
+        return 'Light rain possible - bring a jacket!';
+    }
+    if (forecastLower.includes('cloudy') || forecastLower.includes('partly cloudy')) {
+        return 'Good weather for cleanup!';
+    }
+    if (forecastLower.includes('fair') || forecastLower.includes('sunny')) {
+        return 'Perfect for cleanup!';
+    }
+    return 'Check weather before heading out!';
+}
+
 async function fetchWeather() {
-    // Mock weather data (in production, use OpenWeatherMap API or similar)
-    const mockWeatherData = {
-        current: {
-            temp: 28,
-            description: "Perfect for cleanup!",
-            icon: "☀️"
-        },
-        forecast: [
-            { day: "Mon", icon: "☀️", temp: 28 },
-            { day: "Tue", icon: "⛅", temp: 27 },
-            { day: "Wed", icon: "🌤️", temp: 29 },
-            { day: "Thu", icon: "☀️", temp: 30 },
-            { day: "Fri", icon: "🌧️", temp: 26 }
-        ]
-    };
-    
-    return mockWeatherData;
+    try {
+        // Fetch 4-day weather forecast from data.gov.sg (NEA)
+        const response = await fetch('https://api-open.data.gov.sg/v2/real-time/api/four-day-outlook');
+        
+        if (!response.ok) {
+            throw new Error('Weather API request failed');
+        }
+        
+        const data = await response.json();
+        
+        // Parse the API response
+        const forecasts = data.data.records;
+        
+        if (!forecasts || forecasts.length === 0) {
+            throw new Error('No weather data available');
+        }
+        
+        // Get current/today's weather (first forecast)
+        const currentForecast = forecasts[0];
+        const currentTemp = currentForecast.temperature?.high || 30;
+        const currentIcon = getWeatherIcon(currentForecast.forecast || 'Fair');
+        const currentDesc = getCleanupWeatherDescription(currentForecast.forecast || 'Fair');
+        
+        // Format forecast data for display
+        const formattedForecast = forecasts.slice(0, 4).map(record => {
+            const date = new Date(record.date);
+            const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+            
+            return {
+                day: dayName,
+                date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                icon: getWeatherIcon(record.forecast),
+                temp: record.temperature?.high || 30,
+                tempLow: record.temperature?.low || 25,
+                forecast: record.forecast,
+                humidity: record.humidity?.high || 85
+            };
+        });
+        
+        return {
+            current: {
+                temp: currentTemp,
+                description: currentDesc,
+                icon: currentIcon,
+                forecast: currentForecast.forecast
+            },
+            forecast: formattedForecast,
+            source: 'NEA Singapore (data.gov.sg)'
+        };
+        
+    } catch (error) {
+        console.error('Weather fetch error:', error);
+        
+        // Fallback to mock data if API fails
+        const today = new Date();
+        const mockForecast = [];
+        
+        for (let i = 0; i < 4; i++) {
+            const date = new Date(today);
+            date.setDate(date.getDate() + i);
+            mockForecast.push({
+                day: date.toLocaleDateString('en-US', { weekday: 'short' }),
+                date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                icon: i % 3 === 0 ? '☀️' : (i % 3 === 1 ? '⛅' : '🌤️'),
+                temp: 28 + (i % 3),
+                tempLow: 24 + (i % 2),
+                forecast: 'Fair (Warm)',
+                humidity: 75
+            });
+        }
+        
+        return {
+            current: {
+                temp: 28,
+                description: "Weather data temporarily unavailable",
+                icon: "☀️",
+                forecast: "Fair weather expected"
+            },
+            forecast: mockForecast,
+            source: 'Mock data (API unavailable)'
+        };
+    }
 }
 
 async function renderWeather() {
@@ -448,17 +511,52 @@ async function renderWeather() {
         const weather = await fetchWeather();
         AppState.weatherData = weather;
         
+        // Update current weather display
+        const currentHTML = `
+            <div class="weather-current">
+                <div class="weather-icon">${weather.current.icon}</div>
+                <div class="weather-temp">${weather.current.temp}°C</div>
+                <div class="weather-desc">${weather.current.description}</div>
+                <div class="weather-forecast-label">${weather.current.forecast}</div>
+            </div>
+        `;
+        
+        // Create forecast cards with enhanced information
         const forecastHTML = weather.forecast.map(day => `
-            <div style="text-align: center; background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 12px;">
-                <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">${day.day}</div>
-                <div style="font-size: 2rem; margin-bottom: 0.5rem;">${day.icon}</div>
-                <div style="font-size: 1.25rem; font-weight: 600;">${day.temp}°C</div>
+            <div class="weather-forecast-card">
+                <div class="forecast-day">${day.day}</div>
+                <div class="forecast-date">${day.date}</div>
+                <div class="forecast-icon">${day.icon}</div>
+                <div class="forecast-temp-high">${day.temp}°C</div>
+                <div class="forecast-temp-low">${day.tempLow}°C</div>
+                <div class="forecast-label">${day.forecast}</div>
+                <div class="forecast-humidity">💧 ${day.humidity}%</div>
             </div>
         `).join('');
         
-        document.querySelector('.weather-forecast').innerHTML = forecastHTML;
+        // Add data source attribution
+        const sourceHTML = `
+            <div class="weather-source">
+                <small>Data source: ${weather.source}</small>
+            </div>
+        `;
+        
+        DOM.weatherWidget.innerHTML = currentHTML + `
+            <div class="weather-forecast-grid">
+                ${forecastHTML}
+            </div>
+            ${sourceHTML}
+        `;
+        
+        console.log('✅ Weather data loaded successfully');
     } catch (error) {
-        console.error('Weather fetch error:', error);
+        console.error('Weather render error:', error);
+        DOM.weatherWidget.innerHTML = `
+            <div class="weather-error">
+                <p>⚠️ Unable to load weather data</p>
+                <small>Please check your internet connection</small>
+            </div>
+        `;
     }
 }
 
@@ -587,6 +685,9 @@ function debounce(func, wait) {
 async function initApp() {
     console.log('🌊 ShoreSquad App Initializing...');
     
+    // Ensure loading is hidden
+    hideLoading();
+    
     // Load mock data
     AppState.cleanups = getMockCleanups();
     
@@ -606,9 +707,6 @@ async function initApp() {
     
     // Register service worker for PWA
     // registerServiceWorker(); // Uncomment when sw.js is created
-    
-    // Hide loading
-    hideLoading();
     
     console.log('✅ ShoreSquad App Ready!');
 }
